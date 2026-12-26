@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+  <title>経路くらべ | ルーティングテーブルの比較</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-logo" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#2259d5"/><g fill="none" stroke="white" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 27h4c7 0 5-15 12-15h4M10 12h4c7 0 5 15 12 15h4"/><path d="m27 8 4 4-4 4m0 7 4 4-4 4"/></g><circle cx="10" cy="12" r="2.8" fill="#9ee6ff"/><circle cx="10" cy="27" r="2.8" fill="white"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.9 2.9 0 1 1 4.3 2.6c-1.2.7-1.5 1-1.5 2.3m0 2.7v.1"/></symbol>
+    <symbol id="i-sample" viewBox="0 0 24 24"><path d="M9 3h6M10 3v7l-6.2 9a1.4 1.4 0 0 0 1.2 2h14a1.4 1.4 0 0 0 1.2-2L14 10V3M7 15h10"/></symbol>
+    <symbol id="i-clear" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M3 17V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v2M3 18l2.6-7H22l-2.5 7.5A2.2 2.2 0 0 1 17 20H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4m5 12H4l4 4"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2Zm7 0v5h5M9 14h6m-3-3v6"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><path d="M13 5h6v14h-6M11 5H5v14h6M12 2v20M8 9h1m-1 3h1m6-3h1m-1 6h1"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.5 4a1.7 1.7 0 0 1 3 0l8 14a2 2 0 0 1-1.8 3H4.3a2 2 0 0 1-1.8-3zM12 9v5m0 3v.1"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap top">
+      <div class="brand"><svg aria-hidden="true"><use href="#i-logo"/></svg>経路くらべ</div>
+      <span class="offline"><svg class="icon"><use href="#i-lock"/></svg>ローカル処理</span>
+      <button id="help" class="plain"><svg class="icon"><use href="#i-help"/></svg>使い方</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <h1>ルーティングテーブルの比較</h1>
+      <div class="actions">
+        <button id="sample" class="plain"><svg class="icon"><use href="#i-sample"/></svg>サンプルで試す</button>
+        <button id="reset" class="plain" disabled><svg class="icon"><use href="#i-clear"/></svg>クリア</button>
+      </div>
+    </div>
+    <noscript>比較にはブラウザーの JavaScript を有効にしてください。</noscript>
+    <div class="editors">
+      <section id="before" class="pane" aria-labelledby="left-title">
+        <div class="pane-top">
+          <h2 id="left-title"><span class="mark">A</span>変更前</h2>
+          <button class="open" aria-label="変更前のファイルを開く"><svg class="icon"><use href="#i-file"/></svg>ファイルを開く</button>
+          <input type="file" hidden>
+        </div>
+        <div class="entry">
+          <pre class="gutter" aria-hidden="true"></pre>
+          <textarea aria-label="変更前のルーティングテーブル" aria-describedby="paste-a" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" wrap="off"></textarea>
+          <div class="placeholder" id="paste-a"><svg class="icon"><use href="#i-drop"/></svg><strong>変更前の経路を貼り付け</strong>またはファイルをドロップ</div>
+        </div>
+        <div class="meta"><span class="source">形式を自動判定</span><span class="lines">0 行</span></div>
+      </section>
+      <button id="swap" title="変更前と変更後を入れ替える" aria-label="変更前と変更後を入れ替える" disabled><svg class="icon"><use href="#i-swap"/></svg></button>
+      <section id="after" class="pane" aria-labelledby="right-title">
+        <div class="pane-top">
+          <h2 id="right-title"><span class="mark">B</span>変更後</h2>
+          <button class="open" aria-label="変更後のファイルを開く"><svg class="icon"><use href="#i-file"/></svg>ファイルを開く</button>
+          <input type="file" hidden>
+        </div>
+        <div class="entry">
+          <pre class="gutter" aria-hidden="true"></pre>
+          <textarea aria-label="変更後のルーティングテーブル" aria-describedby="paste-b" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" wrap="off"></textarea>
+          <div class="placeholder" id="paste-b"><svg class="icon"><use href="#i-drop"/></svg><strong>変更後の経路を貼り付け</strong>またはファイルをドロップ</div>
+        </div>
+        <div class="meta"><span class="source">形式を自動判定</span><span class="lines">0 行</span></div>
+      </section>
+    </div>
+    <div class="compare-bar">
+      <div class="options" role="group" aria-labelledby="options-title">
+        <span id="options-title">比較項目</span>
+        <label><input type="checkbox" value="via" checked>ネクストホップ</label>
+        <label><input type="checkbox" value="iface" checked>インターフェース</label>
+        <label><input type="checkbox" value="proto" checked>プロトコル</label>
+        <label><input type="checkbox" value="metric" checked>AD・メトリック</label>
+        <label><input type="checkbox" value="state" checked>状態</label>
+      </div>
+      <button id="compare" class="primary" aria-keyshortcuts="Control+Enter Meta+Enter"><svg class="icon"><use href="#i-compare"/></svg>比較する<kbd>Ctrl ↵</kbd></button>
+    </div>
+    <div id="notice" role="alert" hidden></div>
+    <details id="warnings" hidden><summary><svg class="icon"><use href="#i-alert"/></svg><span id="warning-count"></span></summary><div id="warning-list"></div></details>
+    <section class="results" aria-labelledby="result-title">
+      <div class="heading">
+        <h2 id="result-title">比較結果</h2>
+        <span id="total" aria-live="polite"></span>
+        <div class="actions" id="tools" hidden>
+          <label class="search"><svg class="icon"><use href="#i-search"/></svg><input id="query" type="search" autocomplete="off" aria-label="結果を絞り込む" placeholder="宛先・経路を検索" spellcheck="false"></label>
+          <button id="save" title="絞り込み後の全ページを CSV に保存"><svg class="icon"><use href="#i-save"/></svg>CSV保存</button>
+        </div>
+      </div>
+      <div class="result-body">
+        <div id="intro">
+          <svg class="diagram" viewBox="0 0 142 66" aria-hidden="true" fill="none" stroke-width="2.6">
+            <path d="M14 33h20c16 0 14-21 30-21h30c17 0 13 21 30 21" stroke="#7298ee"/>
+            <path d="M14 33h20c16 0 14 21 30 21h30c17 0 13-21 30-21" stroke="#43af9c"/>
+            <g fill="white"><circle cx="14" cy="33" r="7" stroke="#8396b3"/><circle cx="128" cy="33" r="7" stroke="#8396b3"/><rect x="68" y="5" width="14" height="14" rx="4" stroke="#7298ee"/><rect x="68" y="47" width="14" height="14" rx="4" stroke="#43af9c"/></g>
+          </svg>
+          <strong>変更前と変更後の経路を入力してください</strong>
+          <span>行の順序や経過時間を除いて、宛先ごとの違いを表示します。</span>
+        </div>
+        <div id="filters" role="group" aria-label="判定で絞り込む" hidden></div>
+        <div id="no-rows" hidden></div>
+        <div id="grid" hidden>
+          <table>
+            <colgroup><col class="kind-col"><col class="prefix-col"><col><col><col class="more-col"></colgroup>
+            <thead><tr>
+              <th>判定</th>
+              <th id="prefix-sort" aria-sort="ascending"><button class="plain" id="order">宛先<svg class="icon"><use href="#i-down"/></svg></button></th>
+              <th>変更前</th><th>変更後</th><th aria-label="詳細"></th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div id="pages" hidden><span id="page-info"></span><button id="prev">前へ</button><button id="next">次へ</button></div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><span>経路くらべ v1.0.0</span><span>入力内容は外部に送信されません</span></footer>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="dialog-head"><h2 id="guide-title">経路くらべの使い方</h2><button aria-label="閉じる" class="plain" id="close"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="guide-body">
+      <p>変更前と変更後の出力を貼り付けるか、各欄にファイルをドロップし、「比較する」を押します。<kbd>Ctrl</kbd> + <kbd>Enter</kbd>（Mac は <kbd>⌘</kbd> + <kbd>Enter</kbd>）でも実行できます。</p>
+      <h3>読み取れる主な形式</h3>
+      <dl>
+        <dt>Cisco IOS / ASA</dt><dd><code>show ip route</code>、<code>show ipv6 route</code>、<code>show route</code></dd>
+        <dt>Cisco NX-OS</dt><dd><code>show ip route</code> の ubest/mbest 形式</dd>
+        <dt>Junos</dt><dd><code>show route</code> の宛先と経路が別の行にある標準形式</dd>
+        <dt>FortiGate</dt><dd><code>get router info routing-table all</code></dd>
+        <dt>Windows</dt><dd><code>route print</code>（日本語・英語）、<code>Get-NetRoute</code> の CSV</dd>
+        <dt>Linux</dt><dd><code>ip route</code>、<code>ip -6 route</code>、<code>route -n</code></dd>
+        <dt>AWS CLI</dt><dd>VPC の <code>describe-route-tables</code>、TGW の <code>search-transit-gateway-routes</code> の JSON</dd>
+        <dt>汎用テキスト</dt><dd>CIDRのみ、または空白区切りで宛先、ネクストホップ、インターフェース、メトリックの順に指定します。</dd>
+        <dt>CSV / TSV</dt><dd>下の例の見出しを使うと列の順を変更できます。必須列は <code>prefix</code> です。</dd>
+      </dl>
+      <pre>prefix,via,interface,metric,protocol,vrf,state
+192.0.2.0/24,198.51.100.1,eth0,10,static,blue,active</pre>
+      <p>テキストファイルは UTF-8、Shift_JIS、BOM 付き UTF-16 に対応します。書式は機種やバージョンで異なります。警告がある場合は原文を確認してください。</p>
+      <h3>比較のしくみ</h3>
+      <p>テーブル名（VRF など）と正規化した宛先をキーに、選択した項目を組み合わせて比較します。すべて外すと宛先の増減だけを調べられます。VRF 名や表記が異なる場合は、入力をそろえてください。</p>
+      <p>同じ経路の重複、表示順、経過時間を無視します。複数経路の一部が増減すると宛先を「変更」と判定します。行を開くと原文を確認できます。「すべて」では一致した宛先も含めて並べ替えられます。</p>
+      <p>「状態」には AWS の状態、Linux の送信元・スコープ、NX-OS や Junos の経路選択記号などが含まれます。機器固有の属性には未対応のものがあります。実際の到達性は判定できません。IPv6 の <code>default dev</code> は先頭に <code>ip -6 route</code> の行を付けてください。</p>
+      <h3>保存とプライバシー</h3>
+      <p>比較はこの画面内で完結します。CSV は絞り込み後の全ページを、比較から外した項目も含めて保存します。ネットワーク情報を含むため、取り扱いにご注意ください。</p>
+      <p class="credit">経路くらべ v1.0.0　© 2026 oki710　フリーソフト</p>
+    </div>
+  </dialog>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
